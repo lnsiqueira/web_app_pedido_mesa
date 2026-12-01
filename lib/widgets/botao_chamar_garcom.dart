@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:webapp_pedido_mesa/core/constants.dart';
 import 'package:webapp_pedido_mesa/services/chamado_garcom.dart';
 import 'package:webapp_pedido_mesa/widgets/pilula_topo.dart';
 
@@ -86,6 +87,8 @@ class _BotaoChamarGarcomState extends State<BotaoChamarGarcom> {
 
   @override
   Widget build(BuildContext context) {
+    // quarto (URL &quarto=): sem Chamar garçom
+    if (ehQuarto) return const SizedBox.shrink();
     final chamado = _chamado;
     const verde = Color(0xFF2E7D32);
     return PilulaTopo(

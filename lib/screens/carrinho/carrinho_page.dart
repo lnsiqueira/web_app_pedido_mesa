@@ -7,7 +7,9 @@ import 'package:webapp_pedido_mesa/screens/item/meio_a_meio.dart';
 import 'package:webapp_pedido_mesa/core/constants.dart';
 import 'package:webapp_pedido_mesa/screens/item/produto_popup.dart';
 import 'package:webapp_pedido_mesa/screens/item/sugestoes.dart';
+import 'package:webapp_pedido_mesa/screens/carrinho/forma_pagamento_quarto.dart';
 import 'package:webapp_pedido_mesa/screens/carrinho/scanner_comanda_page.dart';
+import 'package:webapp_pedido_mesa/services/comanda_quarto_service.dart';
 import 'package:webapp_pedido_mesa/core/model/carrinho_model.dart';
 import 'package:webapp_pedido_mesa/core/model/mesa_comanda_model.dart';
 import 'package:webapp_pedido_mesa/orderRoom/screens/pagamento/pagamento_order_page.dart';
@@ -23,6 +25,51 @@ class CarrinhoPage extends StatefulWidget {
 }
 
 class _CarrinhoPageState extends State<CarrinhoPage> {
+  void _aviso(String texto) => ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(texto)));
+
+  /// Pedido pelo quarto: sugestões, forma de pagamento (por enquanto só "Na
+  /// entrega", com a maquininha) e a comanda do intervalo do Firebase.
+  Future<void> _enviarPedidoDoQuarto(MesaComandaModel mc) async {
+    await oferecerSugestoesAntesDeEnviar(context);
+    if (!mounted) return;
+    final forma = await escolherFormaPagamentoQuarto(context);
+    if (forma == null || !mounted) return;
+    if (forma == FormaPagamentoQuarto.pix) {
+      // TODO: PIX no quarto (opção escondida por pixNoQuartoAtivo)
+      _aviso('O pagamento por PIX ainda não está disponível.');
+      return;
+    }
+
+    if (mc.comanda.isEmpty) {
+      // escolhe a comanda (Firebase + Bratter): mostra que está carregando
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const Center(child: CircularProgressIndicator()),
+      );
+      final comanda = await comandaDoQuarto();
+      if (!mounted) return;
+      Navigator.of(context).pop(); // fecha o carregando
+      if (comanda == null) {
+        // intervalo ainda não configurado no Firebase (ou sem comanda livre)
+        _aviso('O envio de pedidos pelo quarto ainda não está disponível.');
+        return;
+      }
+      numeroComanda = comanda;
+      mc.setComanda(comanda);
+    }
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        transitionDuration: Duration.zero,
+        pageBuilder: (_, __, ___) =>
+            const PagamentoOrderPage(enviarAoAbrir: true),
+      ),
+    );
+  }
+
   Future<void> _pedirMesaEComanda() async {
     final mesaController = TextEditingController();
     final comandaController = TextEditingController();
@@ -549,13 +596,20 @@ class _CarrinhoPageState extends State<CarrinhoPage> {
                               borderRadius: BorderRadius.circular(18),
                               onTap: () async {
                                 if (isQuartoENome) {
+                                  final mc = Provider.of<MesaComandaModel>(
+                                      context,
+                                      listen: false);
+                                  // quarto (URL &quarto=): no lugar da
+                                  // comanda, escolhe como paga; a comanda sai
+                                  // do intervalo do Firebase
+                                  if (ehQuarto) {
+                                    await _enviarPedidoDoQuarto(mc);
+                                    return;
+                                  }
                                   // sugestões (bebida / sobremesa), se
                                   // ainda não ofereceu
                                   await oferecerSugestoesAntesDeEnviar(context);
                                   if (!context.mounted) return;
-                                  final mc = Provider.of<MesaComandaModel>(
-                                      context,
-                                      listen: false);
                                   if (mc.comanda.isEmpty) {
                                     // comanda só pelo código de barras (a
                                     // tela já confere na Bratter)

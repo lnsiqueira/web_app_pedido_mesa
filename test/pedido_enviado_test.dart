@@ -88,4 +88,25 @@ void main() {
           lessThanOrEqualTo(largura));
     });
   }
+
+  testWidgets('quarto (&quarto=12): mostra "Quarto 12" no lugar da mesa',
+      (tester) async {
+    _tela(tester, const Size(390, 760));
+    await tester.pumpWidget(MaterialApp(
+      home: PedidoEnviadoView(
+        pedido: const PedidoEnviado(
+          mesa: '12',
+          rotulo: 'Quarto',
+          comanda: '380',
+          itens: [(qtd: 1, nome: 'CAFE EXPRESSO', total: 6.5)],
+          total: 6.5,
+        ),
+        onContinuar: () {},
+      ),
+    ));
+    expect(find.text('Quarto 12'), findsOneWidget);
+    expect(find.textContaining('Mesa'), findsNothing);
+    expect(find.textContaining('mesa'), findsNothing);
+    expect(find.text('Já vai sair para o seu quarto.'), findsOneWidget);
+  });
 }

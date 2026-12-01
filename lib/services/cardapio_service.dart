@@ -50,6 +50,12 @@ class CardapioService {
     return ini < fim ? (m >= ini && m < fim) : (m >= ini || m < fim);
   }
 
+  /// Categoria marcada como "Hora almoço" na Dashboard: horário fixo
+  /// 11:30 às 15:30 (mesma regra do isHorarioAlmoco da Dashboard).
+  static bool ehCategoriaAlmoco(Map<String, dynamic> c) =>
+      '${c['horaInicio'] ?? ''}'.startsWith('11:30') &&
+      '${c['horaFim'] ?? ''}'.startsWith('15:30');
+
   static Future<List<Map<String, dynamic>>> _categoriasDe(String filial) async {
     final r = await http
         .get(Uri.parse(
@@ -117,6 +123,9 @@ class CardapioService {
     }
 
     final visiveis = lista.where((c) {
+      // categoria do almoço (Dashboard: "Hora almoço" = 11:30 às 15:30) não
+      // aparece no site do QR code, em horário nenhum
+      if (ehCategoriaAlmoco(c)) return false;
       final faixa = ocultas[(c['id'] as num).toInt()];
       return faixa == null || !_naFaixa(m, faixa.$1, faixa.$2);
     });

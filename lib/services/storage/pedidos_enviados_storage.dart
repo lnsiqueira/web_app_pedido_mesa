@@ -26,6 +26,7 @@ class PedidosEnviadosStorage {
       lista.add(jsonEncode({
         'quando': DateTime.now().toIso8601String(),
         'mesa': p.mesa,
+        'rotulo': p.rotulo,
         'comanda': p.comanda,
         'total': p.total,
         'itens': [
@@ -61,6 +62,7 @@ class PedidosEnviadosStorage {
           quando,
           PedidoEnviado(
             mesa: '${m['mesa'] ?? ''}',
+            rotulo: '${m['rotulo'] ?? 'Mesa'}',
             comanda: '${m['comanda'] ?? ''}',
             total: (m['total'] as num?)?.toDouble() ?? 0,
             itens: [

@@ -14,6 +14,14 @@ String codFilialCardapio = '';
 /// ocultas etc.), lido ao abrir o site.
 Map<String, dynamic> dadosFilialFirestore = {};
 String numeroMesa = '';
+
+/// Quarto (URL &quarto=12, no lugar de &mesa): vai como observação
+/// "Quarto 12" em cada produto da comanda, com IdMesa 0 na Bratter
+String numeroQuarto = '';
+bool get ehQuarto => numeroQuarto.isNotEmpty;
+
+/// "Quarto 12" ou o número da mesa (KDS, Chamar garçom)
+String get mesaOuQuarto => ehQuarto ? 'Quarto $numeroQuarto' : numeroMesa;
 String numeroComanda = '';
 bool isQuartoENome = true;
 

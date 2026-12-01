@@ -188,7 +188,7 @@ class _CardPedido extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             [
-              if (p.mesa.isNotEmpty) 'Mesa ${p.mesa}',
+              if (p.mesa.isNotEmpty) '${p.rotulo} ${p.mesa}',
               'Comanda ${p.comanda}',
             ].join(' · '),
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),

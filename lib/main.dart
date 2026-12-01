@@ -41,6 +41,7 @@ Future<void> main() async {
 
   final filialId = params['filialId'];
   final mesa = params['mesa'];
+  final quarto = params['quarto'];
   final admin = params['admin'];
 
 // ADMIN
@@ -70,6 +71,7 @@ Future<void> main() async {
   }
   setUrlApiBratterPorFilial(codFilial);
   numeroMesa = mesa ?? '';
+  numeroQuarto = (quarto ?? '').trim();
   await tokenApiBratter();
   globalFilialData = await getFilial();
   runApp(const MyApp());

@@ -44,7 +44,9 @@ class PedidoEnviadoView extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Já vai sair para a sua mesa.',
+                      p.rotulo == 'Quarto'
+                          ? 'Já vai sair para o seu quarto.'
+                          : 'Já vai sair para a sua mesa.',
                       textAlign: TextAlign.center,
                       style:
                           TextStyle(fontSize: 18, color: Colors.grey.shade700),
@@ -56,7 +58,7 @@ class PedidoEnviadoView extends StatelessWidget {
                       runSpacing: 10,
                       alignment: WrapAlignment.center,
                       children: [
-                        if (p.mesa.isNotEmpty) _etiqueta('Mesa', p.mesa),
+                        if (p.mesa.isNotEmpty) _etiqueta(p.rotulo, p.mesa),
                         _etiqueta('Comanda', p.comanda),
                       ],
                     ),
@@ -122,7 +124,9 @@ class PedidoEnviadoView extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'O valor fica na sua comanda e é pago no caixa.',
+                      p.rotulo == 'Quarto'
+                          ? 'O pagamento é feito na entrega, na maquininha.'
+                          : 'O valor fica na sua comanda e é pago no caixa.',
                       textAlign: TextAlign.center,
                       style:
                           TextStyle(fontSize: 14, color: Colors.grey.shade600),
@@ -183,7 +187,11 @@ class PedidoEnviado {
     required this.comanda,
     required this.itens,
     required this.total,
+    this.rotulo = 'Mesa',
   });
+
+  /// "Mesa" ou "Quarto" (URL &quarto=)
+  final String rotulo;
   final String mesa;
   final String comanda;
   final List<({int qtd, String nome, double total})> itens;

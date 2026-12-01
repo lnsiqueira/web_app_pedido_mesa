@@ -18,7 +18,7 @@ Future<bool> chamarGarcom() async {
       'codFilial': codFilial,
       // dia local: o KDS busca por filial + dia (atendido é filtrado na tela)
       'dia': _dia(agora),
-      'mesa': numeroMesa.trim(),
+      'mesa': mesaOuQuarto.trim(),
       'origem': 'site_qrcode',
       'criadoEm': Timestamp.fromDate(agora),
       'atendido': false,

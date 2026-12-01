@@ -147,6 +147,7 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
       "codFilial": codFilial,
       // "descricaoFilial": GlobalKeys.descricaoFilial,
       "mesa": numeroMesa,
+      if (ehQuarto) "quarto": numeroQuarto,
       "comanda": mesaComanda.comanda,
       "itens": itens,
       "avaliacao": avaliacao,
@@ -165,9 +166,18 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
 
       final mesaComanda = Provider.of<MesaComandaModel>(context, listen: false);
 
-      final idMesa = int.tryParse(
-        numeroMesa.toString(),
-      );
+      // quarto: sem mesa na Bratter (vai como observação em cada produto)
+      final idMesa = ehQuarto ? 0 : int.tryParse(numeroMesa.toString());
+      // observação "Quarto 12" em cada produto da comanda
+      final obsQuarto = [
+        if (ehQuarto)
+          {
+            "Obs": 'Quarto $numeroQuarto',
+            "Preco": 0.0,
+            "PluAdd": 0,
+            "Modificador": 'COM',
+          },
+      ];
 
       // final idComanda = int.tryParse(
       //   mesaComanda.comanda.toString(),
@@ -224,6 +234,8 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
           });
         }
 
+        observacoesJson.addAll(obsQuarto);
+
         // mesmo formato do cardápio de mesa (tablet), que lança certo
         final preco = item.produto.preco ?? 0.0;
         final agora = DateTime.now().toString();
@@ -261,6 +273,7 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
                     "PluAdd": 0,
                     "Modificador": 'COM',
                   },
+                  ...obsQuarto,
                 ],
               },
         ];
@@ -314,14 +327,15 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
       if (response.statusCode == 200) {
         registrarPedidoKds(
           comanda: idComanda.toString(),
-          mesa: idMesa.toString(),
+          mesa: ehQuarto ? mesaOuQuarto : idMesa.toString(),
           itens: Provider.of<CarrinhoModel>(context, listen: false).itens,
         );
         debugPrint('Pedido enviado com sucesso');
         // mostra a tela "Pedido enviado!" com o que foi pedido; a avaliação
         // vem quando o cliente toca em Continuar
         setState(() => _enviado = PedidoEnviado(
-              mesa: idMesa.toString(),
+              mesa: ehQuarto ? numeroQuarto : idMesa.toString(),
+              rotulo: ehQuarto ? 'Quarto' : 'Mesa',
               comanda: idComanda.toString(),
               itens: [
                 for (final i in carrinho.itens)
