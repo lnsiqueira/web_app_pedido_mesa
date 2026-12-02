@@ -27,6 +27,7 @@ import 'package:webapp_pedido_mesa/widgets/conexao_wrapper.dart';
 import 'package:http/http.dart' as http;
 import 'package:webapp_pedido_mesa/widgets/logo_pulsando.dart';
 import 'package:webapp_pedido_mesa/widgets/popup_mesa_comanda.dart';
+import 'package:webapp_pedido_mesa/widgets/boas_vindas_quarto.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -63,6 +64,8 @@ class _HomePageState extends State<HomePage> {
       // já busca os grupos de produtos (ficam em cache): ao abrir a
       // categoria, os produtos aparecem agrupados sem esperar
       GrupoProdutos.todos();
+      // QR do quarto: quarto, tempo de espera e pedido mínimo
+      mostrarBoasVindasQuarto(context);
     });
   }
 

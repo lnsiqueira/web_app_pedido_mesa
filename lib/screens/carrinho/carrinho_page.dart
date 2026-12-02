@@ -10,6 +10,7 @@ import 'package:webapp_pedido_mesa/screens/item/sugestoes.dart';
 import 'package:webapp_pedido_mesa/screens/carrinho/forma_pagamento_quarto.dart';
 import 'package:webapp_pedido_mesa/screens/carrinho/scanner_comanda_page.dart';
 import 'package:webapp_pedido_mesa/services/comanda_quarto_service.dart';
+import 'package:webapp_pedido_mesa/widgets/boas_vindas_quarto.dart';
 import 'package:webapp_pedido_mesa/core/model/carrinho_model.dart';
 import 'package:webapp_pedido_mesa/core/model/mesa_comanda_model.dart';
 import 'package:webapp_pedido_mesa/orderRoom/screens/pagamento/pagamento_order_page.dart';
@@ -31,15 +32,31 @@ class _CarrinhoPageState extends State<CarrinhoPage> {
   /// Pedido pelo quarto: sugestões, forma de pagamento (por enquanto só "Na
   /// entrega", com a maquininha) e a comanda do intervalo do Firebase.
   Future<void> _enviarPedidoDoQuarto(MesaComandaModel mc) async {
+    // pedido mínimo do quarto (Dashboard), se tiver
+    final minimo = pedidoMinimoQuarto();
+    final total =
+        Provider.of<CarrinhoModel>(context, listen: false).totalGeral;
+    if (minimo != null && total < minimo) {
+      _aviso('O pedido mínimo para o quarto é ${reaisQuarto(minimo)}. '
+          'Faltam ${reaisQuarto(minimo - total)}.');
+      return;
+    }
     await oferecerSugestoesAntesDeEnviar(context);
     if (!mounted) return;
     final forma = await escolherFormaPagamentoQuarto(context);
     if (forma == null || !mounted) return;
     if (forma == FormaPagamentoQuarto.pix) {
-      // TODO: PIX no quarto (opção escondida por pixNoQuartoAtivo)
+      // TODO: PIX no quarto (opção escondida por pixNoQuartoAtivo); quando
+      // o PIX for concluído, pagamentoQuarto = 'CONCLUIDO PIX'
       _aviso('O pagamento por PIX ainda não está disponível.');
       return;
     }
+    // nome do cliente (vai na comanda)
+    final nome =
+        await pedirNomeClienteQuarto(context, inicial: nomeClienteQuarto);
+    if (nome == null || !mounted) return;
+    nomeClienteQuarto = nome;
+    pagamentoQuarto = 'POS';
 
     if (mc.comanda.isEmpty) {
       // escolhe a comanda (Firebase + Bratter): mostra que está carregando

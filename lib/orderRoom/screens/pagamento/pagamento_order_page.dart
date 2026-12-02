@@ -148,6 +148,8 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
       // "descricaoFilial": GlobalKeys.descricaoFilial,
       "mesa": numeroMesa,
       if (ehQuarto) "quarto": numeroQuarto,
+      if (ehQuarto) "cliente": nomeClienteQuarto,
+      if (ehQuarto) "pagamento": pagamentoQuarto,
       "comanda": mesaComanda.comanda,
       "itens": itens,
       "avaliacao": avaliacao,
@@ -168,15 +170,22 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
 
       // quarto: sem mesa na Bratter (vai como observação em cada produto)
       final idMesa = ehQuarto ? 0 : int.tryParse(numeroMesa.toString());
-      // observação "Quarto 12" em cada produto da comanda
+      // quarto: em cada produto da comanda vai "PARA QUARTO 12",
+      // "CLIENTE: nome" e "PAGAMENTO: POS" (a Bratter imprime "-COM" na frente)
       final obsQuarto = [
         if (ehQuarto)
-          {
-            "Obs": 'Quarto $numeroQuarto',
-            "Preco": 0.0,
-            "PluAdd": 0,
-            "Modificador": 'COM',
-          },
+          for (final obs in [
+            'PARA QUARTO $numeroQuarto',
+            if (nomeClienteQuarto.isNotEmpty)
+              'CLIENTE: ${nomeClienteQuarto.toUpperCase()}',
+            if (pagamentoQuarto.isNotEmpty) 'PAGAMENTO: $pagamentoQuarto',
+          ])
+            {
+              "Obs": obs,
+              "Preco": 0.0,
+              "PluAdd": 0,
+              "Modificador": 'COM', // '' imprime "SEM" e null a Bratter recusa
+            },
       ];
 
       // final idComanda = int.tryParse(

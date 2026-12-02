@@ -22,6 +22,13 @@ bool get ehQuarto => numeroQuarto.isNotEmpty;
 
 /// "Quarto 12" ou o número da mesa (KDS, Chamar garçom)
 String get mesaOuQuarto => ehQuarto ? 'Quarto $numeroQuarto' : numeroMesa;
+
+/// Pedido pelo quarto: nome informado pelo cliente no fim e a forma de
+/// pagamento, que vão como observação em cada produto da comanda
+String nomeClienteQuarto = '';
+
+/// Ex.: 'POS' (garçom leva a maquininha) ou 'CONCLUIDO PIX'
+String pagamentoQuarto = '';
 String numeroComanda = '';
 bool isQuartoENome = true;
 
