@@ -28,6 +28,7 @@ import 'package:http/http.dart' as http;
 import 'package:webapp_pedido_mesa/widgets/logo_pulsando.dart';
 import 'package:webapp_pedido_mesa/widgets/popup_mesa_comanda.dart';
 import 'package:webapp_pedido_mesa/widgets/boas_vindas_quarto.dart';
+import 'package:webapp_pedido_mesa/widgets/pilula_topo.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -65,8 +66,20 @@ class _HomePageState extends State<HomePage> {
       // categoria, os produtos aparecem agrupados sem esperar
       GrupoProdutos.todos();
       // QR do quarto: quarto, tempo de espera e pedido mínimo
-      mostrarBoasVindasQuarto(context);
+      mostrarBoasVindasQuarto(context).then((_) {
+        if (mounted) setState(() {}); // mostra o quarto no topo
+      });
     });
+  }
+
+  /// O topo não cabe inteiro (logo + quarto/Chamar garçom + Meus pedidos +
+  /// carrinho): aí "Meus pedidos" fica só com o ícone.
+  bool _topoApertado() {
+    var precisa =
+        32 + 40 + 8 + 145 + 8 + 40 + 4.0; // logo, Meus pedidos, carrinho
+    if (quartoPeloLink && numeroQuarto.isNotEmpty) precisa += 160; // quarto
+    if (!ehQuarto) precisa += 146; // Chamar garçom
+    return MediaQuery.sizeOf(context).width < precisa;
   }
 
   Future<void> _pedirMesaEComanda() async {
@@ -393,53 +406,34 @@ class _HomePageState extends State<HomePage> {
                             alignment: Alignment.centerRight,
                             child: Row(
                               children: [
+                                // link /quarto: quarto e nome, toque altera
+                                if (quartoPeloLink && numeroQuarto.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 6),
+                                    child: PilulaQuarto(
+                                        onAlterado: () => setState(() {})),
+                                  ),
                                 const BotaoChamarGarcom(),
                                 const SizedBox(width: 6),
-                                const MeusPedidosWidget(),
+                                MeusPedidosWidget(soIcone: _topoApertado()),
 
                                 // const SizedBox(width: 4),
                                 // // Carrinho com badge
+                                const SizedBox(width: 8),
+                                // carrinho: botão no estilo das pílulas
                                 Consumer<CarrinhoModel>(
-                                  builder: (context, carrinho, _) => Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.shopping_cart_outlined,
-                                          color: Colors.black54,
-                                        ),
-                                        onPressed: () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  const CarrinhoPage(),
-                                            ),
-                                          );
-                                        },
+                                  builder: (context, carrinho, _) =>
+                                      BotaoCarrinhoTopo(
+                                    itens: carrinho.totalItens,
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const CarrinhoPage(),
                                       ),
-                                      if (carrinho.totalItens > 0)
-                                        Positioned(
-                                          right: 4,
-                                          top: 4,
-                                          child: Container(
-                                            padding: const EdgeInsets.all(4),
-                                            decoration: const BoxDecoration(
-                                              color: Colors.red,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Text(
-                                              carrinho.totalItens.toString(),
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 10,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 4),
                               ],
                             ),
                           ),

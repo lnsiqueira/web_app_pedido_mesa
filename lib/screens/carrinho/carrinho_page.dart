@@ -51,11 +51,13 @@ class _CarrinhoPageState extends State<CarrinhoPage> {
       _aviso('O pagamento por PIX ainda não está disponível.');
       return;
     }
-    // nome do cliente (vai na comanda)
-    final nome =
-        await pedirNomeClienteQuarto(context, inicial: nomeClienteQuarto);
-    if (nome == null || !mounted) return;
-    nomeClienteQuarto = nome;
+    // nome do cliente (vai na comanda); pelo link /quarto já veio no popup
+    if (!(quartoPeloLink && nomeClienteQuarto.isNotEmpty)) {
+      final nome =
+          await pedirNomeClienteQuarto(context, inicial: nomeClienteQuarto);
+      if (nome == null || !mounted) return;
+      nomeClienteQuarto = nome;
+    }
     pagamentoQuarto = 'POS';
 
     if (mc.comanda.isEmpty) {

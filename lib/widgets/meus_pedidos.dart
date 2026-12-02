@@ -12,13 +12,17 @@ String _hora(DateTime d) =>
 
 /// "Meus pedidos" do topo: abre os pedidos que este celular enviou hoje.
 class MeusPedidosWidget extends StatelessWidget {
-  const MeusPedidosWidget({super.key});
+  const MeusPedidosWidget({super.key, this.soIcone = false});
+
+  /// Topo apertado (tela estreita): só o ícone
+  final bool soIcone;
 
   @override
   Widget build(BuildContext context) {
     return PilulaTopo(
       icone: Icons.receipt_long_outlined,
       texto: AppLocalizations.of(context)!.myOrders,
+      soIcone: soIcone,
       onTap: () => mostrarMeusPedidos(context),
     );
   }

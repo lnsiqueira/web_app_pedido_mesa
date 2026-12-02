@@ -14,6 +14,7 @@ void main() {
     expect(tempoEsperaQuarto({}), 20);
     expect(tempoEsperaQuarto({'tempoEsperaQuarto': ''}), 20);
     expect(tempoEsperaQuarto({'tempoEsperaQuarto': '35'}), 35);
+    expect(tempoEsperaQuarto({'tempoEsperaQuarto': '0'}), isNull);
     expect(pedidoMinimoQuarto({}), isNull);
     expect(pedidoMinimoQuarto({'pedidoMinimoQuarto': '0'}), isNull);
     expect(pedidoMinimoQuarto({'pedidoMinimoQuarto': '30.00'}), 30);
@@ -35,12 +36,60 @@ void main() {
     });
   }
 
-  testWidgets('popup do quarto sem pedido mínimo', (tester) async {
+  testWidgets('sem tempo (0) e sem mínimo: não mostra nenhum dos dois',
+      (tester) async {
     _tela(tester, const Size(390, 760));
     await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: BoasVindasQuarto(quarto: '7', minutos: 20)),
+      home: Scaffold(body: BoasVindasQuarto(quarto: '7')),
     ));
-    expect(find.text('Sem pedido mínimo'), findsOneWidget);
+    expect(find.text('Quarto 7'), findsOneWidget);
+    expect(find.text('Tempo de espera'), findsNothing);
+    expect(find.text('Pedido mínimo'), findsNothing);
+  });
+
+  testWidgets('link /quarto: pede quarto e nome e devolve os dois',
+      (tester) async {
+    _tela(tester, const Size(390, 760));
+    (String, String)? r;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async => r = await showDialog<(String, String)>(
+                context: context,
+                builder: (_) => const BoasVindasQuartoLink(minimo: 40)),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bem-vindo à Dona Deola!'), findsOneWidget);
+    expect(find.text('Tempo de espera'), findsNothing);
+    expect(find.text('R\$ 40,00'), findsOneWidget);
+
+    await tester.tap(find.text('Ver cardápio'));
+    await tester.pump();
+    expect(find.text('Informe o número do quarto'), findsOneWidget);
+    expect(find.text('Informe o seu nome'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, '204');
+    await tester.enterText(find.byType(TextField).last, ' João ');
+    await tester.tap(find.text('Ver cardápio'));
+    await tester.pumpAndSettle();
+    expect(r, ('204', 'João'));
+  });
+
+  testWidgets('link /quarto com o teclado aberto não quebra', (tester) async {
+    _tela(tester, const Size(360, 640));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: BoasVindasQuartoLink(minutos: 20, minimo: 30)),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('nome do cliente: exige nome e devolve sem espaços extras',
@@ -79,7 +128,33 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(tester.getRect(find.text('Enviar pedido')).bottom,
-        lessThan(760 - 340));
+    expect(
+        tester.getRect(find.text('Enviar pedido')).bottom, lessThan(760 - 340));
   });
+
+  // teclado descontado duas vezes (tela já menor + espaço do teclado):
+  // o popup não pode sumir
+  for (final (alt, teclado) in const [
+    (780.0, 340.0),
+    (430.0, 340.0),
+    (430.0, 0.0)
+  ]) {
+    testWidgets('popup /quarto e nome não somem: tela $alt, teclado $teclado',
+        (tester) async {
+      _tela(tester, Size(390, alt));
+      tester.view.viewInsets = FakeViewPadding(bottom: teclado);
+      addTearDown(tester.view.resetViewInsets);
+      for (final w in const <Widget>[
+        BoasVindasQuartoLink(minutos: 20, minimo: 30),
+        NomeClienteQuartoDialog(),
+      ]) {
+        await tester.pumpWidget(MaterialApp(home: Scaffold(body: w)));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final campo = tester.getRect(find.byType(TextField).first);
+        expect(campo.height, greaterThan(40));
+        expect(campo.bottom, lessThanOrEqualTo(alt));
+      }
+    });
+  }
 }

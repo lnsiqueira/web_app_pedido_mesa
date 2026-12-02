@@ -42,6 +42,8 @@ Future<void> main() async {
   final filialId = params['filialId'];
   final mesa = params['mesa'];
   final quarto = params['quarto'];
+  // /quarto?filialId=..: quarto e nome informados no popup de boas-vindas
+  quartoPeloLink = Uri.base.pathSegments.contains('quarto');
   final admin = params['admin'];
 
 // ADMIN

@@ -18,7 +18,11 @@ String numeroMesa = '';
 /// Quarto (URL &quarto=12, no lugar de &mesa): vai como observação
 /// "Quarto 12" em cada produto da comanda, com IdMesa 0 na Bratter
 String numeroQuarto = '';
-bool get ehQuarto => numeroQuarto.isNotEmpty;
+bool get ehQuarto => numeroQuarto.isNotEmpty || quartoPeloLink;
+
+/// Link só da unidade (/quarto?filialId=..): o cliente informa o quarto e o
+/// nome no popup de boas-vindas
+bool quartoPeloLink = false;
 
 /// "Quarto 12" ou o número da mesa (KDS, Chamar garçom)
 String get mesaOuQuarto => ehQuarto ? 'Quarto $numeroQuarto' : numeroMesa;
