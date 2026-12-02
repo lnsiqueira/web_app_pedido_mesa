@@ -251,14 +251,17 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
         return [
           {
             "IdProduto": int.tryParse(item.produto.plu ?? '') ?? 0,
+            // por peso: preço do kg e a quantidade em kg (ex.: 1,5)
             "Preco": preco,
-            "Qtde": item.quantidade.toDouble(),
-            "Total": double.parse((preco * item.quantidade).toStringAsFixed(2)),
+            "Qtde": double.parse(
+                (item.produto.kg * item.quantidade).toStringAsFixed(3)),
+            "Total": double.parse(
+                (preco * item.produto.kg * item.quantidade).toStringAsFixed(2)),
             "descricao": (item.produto.desProduto ?? '').trim(),
             "id": 0,
             "dataHora": agora,
             "user": 'Site QR Code',
-            "Pesavel": 'NÃO',
+            "Pesavel": item.produto.porPeso ? 'SIM' : 'NÃO',
             "Observacoes": observacoesJson,
           },
           // acréscimo vai como produto próprio, logo abaixo (como no tablet)
@@ -1233,7 +1236,11 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
   @override
   Widget build(BuildContext context) {
     if (_enviado != null) {
-      return PedidoEnviadoView(pedido: _enviado!, onContinuar: _concluir);
+      return PedidoEnviadoView(
+        pedido: _enviado!,
+        onContinuar: _concluir,
+        aviso: '${dadosFilialFirestore[campoAvisoPedidoEnviado] ?? ''}',
+      );
     }
     if (widget.enviarAoAbrir) {
       return const Scaffold(

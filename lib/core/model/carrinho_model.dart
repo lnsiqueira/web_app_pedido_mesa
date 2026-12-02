@@ -13,7 +13,8 @@ class CarrinhoModel extends ChangeNotifier {
     // (e meia de pizza com outra metade diferente também: observação)
     String chave(ItemModel p) => '${p.partes.map((x) => x.plu).join('+')}|'
         '${p.acrescimos.map((a) => a.chave).join(',')}|'
-        '${(p.obs ?? const []).where((o) => o.tipo == 'texto').map((o) => o.titulo).join(',')}';
+        '${(p.obs ?? const []).where((o) => o.tipo == 'texto').map((o) => o.titulo).join(',')}|'
+        '${p.porPeso ? p.kg : ''}';
     final index =
         _itens.indexWhere((item) => chave(item.produto) == chave(produto));
 

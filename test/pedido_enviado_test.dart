@@ -109,4 +109,30 @@ void main() {
     expect(find.textContaining('mesa'), findsNothing);
     expect(find.text('Já vai sair para o seu quarto.'), findsOneWidget);
   });
+
+  testWidgets('aviso da unidade aparece entre os cards e a lista',
+      (tester) async {
+    _tela(tester, const Size(360, 640));
+    await tester.pumpWidget(MaterialApp(
+      home: PedidoEnviadoView(
+        pedido: _pedido,
+        onContinuar: () {},
+        aviso: 'Dúvidas: ligue no ramal 5008',
+      ),
+    ));
+    final aviso = find.text('Dúvidas: ligue no ramal 5008');
+    expect(aviso, findsOneWidget);
+    expect(tester.getRect(aviso).top,
+        greaterThan(tester.getRect(find.text('Comanda 380')).bottom));
+    expect(tester.getRect(aviso).bottom,
+        lessThan(tester.getRect(find.text('O que você pediu')).top));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sem aviso não mostra a caixa', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: PedidoEnviadoView(pedido: _pedido, onContinuar: () {}),
+    ));
+    expect(find.byIcon(Icons.info_outline_rounded), findsNothing);
+  });
 }

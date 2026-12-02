@@ -7,6 +7,7 @@ import 'package:webapp_pedido_mesa/core/model/item.dart';
 import 'package:webapp_pedido_mesa/core/model/item_carrinho.dart';
 import 'package:webapp_pedido_mesa/screens/item/item_page.dart' show QtyButton;
 import 'package:webapp_pedido_mesa/screens/item/meio_a_meio.dart';
+import 'package:webapp_pedido_mesa/widgets/escolher_peso.dart';
 import 'package:webapp_pedido_mesa/screens/item/sugestoes.dart';
 import 'package:webapp_pedido_mesa/services/cardapio_service.dart';
 
@@ -199,6 +200,8 @@ Future<void> abrirProdutoPopup(
     });
   });
   int quantidade = editando?.quantidade ?? 1;
+  // por peso (ex.: bolo de placa): o cliente escolhe quantos kg
+  double peso = editando?.produto.peso ?? 1.0;
   final acrescimosFuture = Complementos.doProduto(produto.id);
   final escolhidos = <AcrescimoEscolhido>[...?editando?.produto.acrescimos];
   final mapaSelos = await Complementos.selos();
@@ -220,7 +223,7 @@ Future<void> abrirProdutoPopup(
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setStateSB) {
-          final total = ((produto.preco ?? 0) +
+          final total = ((produto.preco ?? 0) * (produto.porPeso ? peso : 1) +
                   escolhidos.fold(0.0, (t, a) => t + a.preco)) *
               quantidade;
 
@@ -797,99 +800,107 @@ Future<void> abrirProdutoPopup(
                         controller: scrollController,
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
                         children: [
-                          // QUANTIDADE
-                          const Text(
-                            'Quantidade',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1,
-                              color: Colors.grey,
+                          if (produto.porPeso)
+                            EscolherPeso(
+                              peso: peso,
+                              precoKg: produto.preco ?? 0,
+                              onChanged: (v) => setStateSB(() => peso = v),
+                            )
+                          else ...[
+                            // QUANTIDADE
+                            const Text(
+                              'Quantidade',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1,
+                                color: Colors.grey,
+                              ),
                             ),
-                          ),
 
-                          const SizedBox(height: 14),
+                            const SizedBox(height: 14),
 
-                          // Row(
-                          //   children: [
-                          //     QtyButton(
-                          //       icon: Icons.remove,
-                          //       onTap: () => setStateSB(() {
-                          //         if (quantidade > 1) quantidade--;
-                          //       }),
-                          //     ),
-                          //     SizedBox(
-                          //       width: 50,
-                          //       child: Text(
-                          //         '$quantidade',
-                          //         textAlign: TextAlign.center,
-                          //         style: const TextStyle(
-                          //           fontSize: 18,
-                          //           fontWeight: FontWeight.w700,
-                          //         ),
-                          //       ),
-                          //     ),
-                          //     QtyButton(
-                          //       icon: Icons.add,
-                          //       onTap: () => setStateSB(() => quantidade++),
-                          //     ),
-                          //   ],
-                          // ),
-                          Row(
-                            children: [
-                              QtyButton(
-                                icon: Icons.remove,
-                                onTap: () => setStateSB(() {
-                                  if (quantidade > 1) quantidade--;
-                                }),
-                              ),
-
-                              SizedBox(
-                                width: 50,
-                                child: Text(
-                                  '$quantidade',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                            // Row(
+                            //   children: [
+                            //     QtyButton(
+                            //       icon: Icons.remove,
+                            //       onTap: () => setStateSB(() {
+                            //         if (quantidade > 1) quantidade--;
+                            //       }),
+                            //     ),
+                            //     SizedBox(
+                            //       width: 50,
+                            //       child: Text(
+                            //         '$quantidade',
+                            //         textAlign: TextAlign.center,
+                            //         style: const TextStyle(
+                            //           fontSize: 18,
+                            //           fontWeight: FontWeight.w700,
+                            //         ),
+                            //       ),
+                            //     ),
+                            //     QtyButton(
+                            //       icon: Icons.add,
+                            //       onTap: () => setStateSB(() => quantidade++),
+                            //     ),
+                            //   ],
+                            // ),
+                            Row(
+                              children: [
+                                QtyButton(
+                                  icon: Icons.remove,
+                                  onTap: () => setStateSB(() {
+                                    if (quantidade > 1) quantidade--;
+                                  }),
                                 ),
-                              ),
 
-                              QtyButton(
-                                icon: Icons.add,
-                                onTap: () => setStateSB(() => quantidade++),
-                              ),
-
-                              // PREÇO NO FIM DA LINHA QUANDO EXISTIR DESCRIÇÃO
-                              if ((produto.descricaoProduto ?? '')
-                                  .trim()
-                                  .isNotEmpty) ...[
-                                const Spacer(),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange.shade50,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(
-                                      color: Colors.orange.shade100,
-                                    ),
-                                  ),
+                                SizedBox(
+                                  width: 50,
                                   child: Text(
-                                    'R\$ ${produto.preco?.toStringAsFixed(2) ?? '--'}',
-                                    style: TextStyle(
-                                      color: Colors.orange.shade800,
-                                      fontSize: 15,
+                                    '$quantidade',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 18,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
+
+                                QtyButton(
+                                  icon: Icons.add,
+                                  onTap: () => setStateSB(() => quantidade++),
+                                ),
+
+                                // PREÇO NO FIM DA LINHA QUANDO EXISTIR DESCRIÇÃO
+                                if ((produto.descricaoProduto ?? '')
+                                    .trim()
+                                    .isNotEmpty) ...[
+                                  const Spacer(),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange.shade50,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: Colors.orange.shade100,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'R\$ ${produto.preco?.toStringAsFixed(2) ?? '--'}',
+                                      style: TextStyle(
+                                        color: Colors.orange.shade800,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
+                            ),
+                          ],
 
                           // PERSONALIZAÇÃO
                           if (obs.any((o) => o.tipo == 'escolha')) ...[
@@ -1232,6 +1243,7 @@ Future<void> abrirProdutoPopup(
                                   obs: obsFinalizadas,
                                   acrescimos: List.of(escolhidos),
                                   obsOriginais: base,
+                                  peso: produto.porPeso ? peso : null,
                                 );
                                 final carrinho = Provider.of<CarrinhoModel>(
                                     context,

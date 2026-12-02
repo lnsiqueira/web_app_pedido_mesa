@@ -42,14 +42,26 @@ class ItemModel {
   /// Nome mostrado no carrinho (ex.: "Pizza meio a meio · Atum / Calabresa")
   String? titulo;
 
-  String get nomeExibicao => titulo ?? (desProduto ?? '');
+  String get nomeExibicao {
+    final nome = titulo ?? (desProduto ?? '');
+    return porPeso && (peso ?? 0) > 0 ? '$nome · ${textoPeso(peso!)}' : nome;
+  }
+
+  /// Vendido por peso (ex.: "BOLO PLACA BRIGADEIRO KG"): o preço é do kg e o
+  /// cliente escolhe quanto quer
+  bool get porPeso =>
+      pesavel == true ||
+      RegExp(r'(^|\s)KG$').hasMatch((desProduto ?? '').trim().toUpperCase());
+
+  /// Quantos kg (produto por peso com peso escolhido); senão 1
+  double get kg => porPeso && (peso ?? 0) > 0 ? peso! : 1;
 
   /// O que vai para a comanda: o produto e, na meio a meio, a 2ª metade
   List<ItemModel> get partes => [this, if (outraMetade != null) outraMetade!];
 
   /// Preço do produto + acréscimos (por unidade), com a 2ª metade
   double get precoComAcrescimos =>
-      (preco ?? 0) +
+      (preco ?? 0) * kg +
       acrescimos.fold(0.0, (t, a) => t + a.preco) +
       (outraMetade?.precoComAcrescimos ?? 0);
 
@@ -129,6 +141,7 @@ class ItemModel {
     List<ItemObsModel>? obsOriginais,
     ItemModel? outraMetade,
     String? titulo,
+    double? peso,
   }) {
     return ItemModel(
       id: id,
@@ -152,6 +165,8 @@ class ItemModel {
       obsOriginais: obsOriginais ?? this.obsOriginais,
       outraMetade: outraMetade ?? this.outraMetade,
       titulo: titulo ?? this.titulo,
+      peso: peso ?? this.peso,
+      pesavel: pesavel,
     );
   }
 
@@ -168,6 +183,13 @@ class ItemModel {
       'quantidade': quantidade,
     };
   }
+}
+
+/// "500 g" ou "1,5 kg"
+String textoPeso(double kg) {
+  if (kg < 1) return '${(kg * 1000).round()} g';
+  final t = kg.toStringAsFixed(kg == kg.roundToDouble() ? 0 : 3);
+  return '${t.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '').replaceAll('.', ',')} kg';
 }
 
 /// Acréscimo escolhido no produto (ex.: "Queijo extra"), com o preço da

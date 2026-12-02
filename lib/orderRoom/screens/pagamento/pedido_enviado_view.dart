@@ -2,12 +2,70 @@ import 'package:flutter/material.dart';
 
 /// Tela "Pedido enviado!": confirma que foi para a comanda e mostra o que o
 /// cliente pediu, antes da avaliação.
+/// Campo do documento Filial/{filial} com o texto da tela "Pedido enviado!"
+const campoAvisoPedidoEnviado = 'avisoPedidoEnviado';
+
+class _Aviso extends StatelessWidget {
+  const _Aviso({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFCFE0FB)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: const BoxDecoration(
+              color: Color(0xFF2F6FDB),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.info_outline_rounded,
+                color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                texto,
+                style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.35,
+                    color: Color(0xFF1E3A66),
+                    fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class PedidoEnviadoView extends StatelessWidget {
   const PedidoEnviadoView(
-      {super.key, required this.pedido, required this.onContinuar});
+      {super.key,
+      required this.pedido,
+      required this.onContinuar,
+      this.aviso = ''});
 
   final PedidoEnviado pedido;
   final VoidCallback onContinuar;
+
+  /// Texto da unidade (Dashboard → QR codes), ex.: "Dúvidas: ligue no
+  /// ramal 5008". Vazio: não mostra.
+  final String aviso;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +120,10 @@ class PedidoEnviadoView extends StatelessWidget {
                         _etiqueta('Comanda', p.comanda),
                       ],
                     ),
+                    if (aviso.trim().isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      _Aviso(texto: aviso.trim()),
+                    ],
                     const SizedBox(height: 24),
                     Container(
                       width: double.infinity,
