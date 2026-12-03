@@ -170,15 +170,15 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
 
       // quarto: sem mesa na Bratter (vai como observação em cada produto)
       final idMesa = ehQuarto ? 0 : int.tryParse(numeroMesa.toString());
-      // quarto: em cada produto da comanda vai "PARA QUARTO 12",
-      // "CLIENTE: nome" e "PAGAMENTO: POS" (a Bratter imprime "-COM" na frente)
+      // quarto: em cada produto da comanda vai "QUARTO 12",
+      // "NOME: nome" e "PAGTO: POS" (a Bratter imprime "-COM" na frente)
       final obsQuarto = [
         if (ehQuarto)
           for (final obs in [
-            'PARA QUARTO $numeroQuarto',
+            'QUARTO $numeroQuarto',
             if (nomeClienteQuarto.isNotEmpty)
-              'CLIENTE: ${nomeClienteQuarto.toUpperCase()}',
-            if (pagamentoQuarto.isNotEmpty) 'PAGAMENTO: $pagamentoQuarto',
+              'NOME: ${nomeClienteQuarto.toUpperCase()}',
+            if (pagamentoQuarto.isNotEmpty) 'PAGTO: $pagamentoQuarto',
           ])
             {
               "Obs": obs,

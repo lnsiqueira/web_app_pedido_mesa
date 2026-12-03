@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:webapp_pedido_mesa/core/model/item.dart' show textoPeso;
 
-/// Produto por peso: atalhos (250 g, 500 g, 1 kg, 2 kg) e -/+ de 100 g
+/// Produto por peso: atalhos (250 g, 500 g, 1 kg, 2 kg) e -/+ de 50 g
 class EscolherPeso extends StatelessWidget {
   const EscolherPeso({
     super.key,
@@ -17,7 +17,7 @@ class EscolherPeso extends StatelessWidget {
   static const _atalhos = [0.25, 0.5, 1.0, 2.0];
 
   void _mudar(double v) =>
-      onChanged(double.parse(v.clamp(0.1, 20.0).toStringAsFixed(3)));
+      onChanged(double.parse(v.clamp(0.05, 20.0).toStringAsFixed(3)));
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +67,7 @@ class EscolherPeso extends StatelessWidget {
           children: [
             _BotaoPeso(
               icon: Icons.remove,
-              onTap: () => _mudar(peso - 0.1),
+              onTap: () => _mudar(peso - 0.05),
             ),
             SizedBox(
               width: 96,
@@ -82,7 +82,7 @@ class EscolherPeso extends StatelessWidget {
             ),
             _BotaoPeso(
               icon: Icons.add,
-              onTap: () => _mudar(peso + 0.1),
+              onTap: () => _mudar(peso + 0.05),
             ),
           ],
         ),

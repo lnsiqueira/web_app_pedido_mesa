@@ -69,8 +69,8 @@ void main() {
     expect(peso, 0.5);
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
-    expect(peso, closeTo(0.6, 0.0001));
-    expect(find.text('600 g'), findsOneWidget);
+    expect(peso, closeTo(0.55, 0.0001));
+    expect(find.text('550 g'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
