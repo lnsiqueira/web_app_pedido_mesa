@@ -377,7 +377,7 @@ class _BoasVindasQuartoLinkState extends State<BoasVindasQuartoLink> {
                     onSubmitted: (_) => _focoNome.unfocus(),
                     style: const TextStyle(fontSize: 18),
                     decoration: _decoracao(
-                        'Seu nome', Icons.person_outline_rounded, _erroNome),
+                        'Nome do paciente', Icons.person_outline_rounded, _erroNome),
                   ),
                   if (infos.isNotEmpty && !widget.editar) ...[
                     const SizedBox(height: 16),

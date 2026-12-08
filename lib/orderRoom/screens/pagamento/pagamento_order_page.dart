@@ -243,6 +243,16 @@ class _PagamentoOrderPageState extends State<PagamentoOrderPage> {
           });
         }
 
+        // por peso: quanto foi pesado (ex.: "PESO: 500 g")
+        if (item.produto.porPeso && (item.produto.peso ?? 0) > 0) {
+          observacoesJson.add({
+            "Obs": 'PESO: ${textoPeso(item.produto.peso!)}',
+            "Preco": 0.0,
+            "PluAdd": 0,
+            "Modificador": 'COM',
+          });
+        }
+
         observacoesJson.addAll(obsQuarto);
 
         // mesmo formato do cardápio de mesa (tablet), que lança certo
