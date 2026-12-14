@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webapp_pedido_mesa/admin/screens/home/admin_home_page.dart';
 import 'package:webapp_pedido_mesa/core/atualizacao/atualizacao_automatica.dart';
 import 'package:webapp_pedido_mesa/core/constants.dart';
+import 'package:webapp_pedido_mesa/core/site_bloqueado.dart';
 import 'package:webapp_pedido_mesa/core/controllers/language_controller.dart';
 import 'package:webapp_pedido_mesa/core/model/carrinho_model.dart';
 import 'package:webapp_pedido_mesa/core/model/mesa_comanda_model.dart';
@@ -71,6 +72,13 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Filial no Firestore: $e');
   }
+  // filial tirada do ar (siteBloqueado no Firestore)
+  if (filialBloqueada(dadosFilialFirestore)) {
+    runApp(const SiteBloqueadoApp());
+    escutarBloqueioDaFilial(filialId, true);
+    return;
+  }
+  escutarBloqueioDaFilial(filialId, false);
   setUrlApiBratterPorFilial(codFilial);
   numeroMesa = mesa ?? '';
   numeroQuarto = (quarto ?? '').trim();
